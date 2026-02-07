@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Game Perang</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+    }
+
+    #player {
+      width: 50px;
+      height: 50px;
+      background: blue;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .bullet {
+      width: 5px;
+      height: 15px;
+      background: yellow;
+      position: absolute;
+    }
+
+    .enemy {
+      width: 40px;
+      height: 40px;
+      background: red;
+      position: absolute;
+    }
+
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2 id="score">Skor: 0</h2>
+<div id="player"></div>
+
+<script>
+let player = document.getElementById("player");
+let scoreText = document.getElementById("score");
+let score = 0;
+
+let playerX = window.innerWidth / 2;
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "ArrowLeft"){
+    playerX -= 20;
+  }
+  if(e.key === "ArrowRight"){
+    playerX += 20;
+  }
+  if(e.key === " "){
+    shoot();
+  }
+  player.style.left = playerX + "px";
+});
+
+function shoot(){
+  let bullet = document.createElement("div");
+  bullet.classList.add("bullet");
+  bullet.style.left = (playerX + 22) + "px";
+  bullet.style.bottom = "70px";
+  document.body.appendChild(bullet);
+
+  let move = setInterval(function(){
+    bullet.style.bottom = (parseInt(bullet.style.bottom) + 10) + "px";
+
+    document.querySelectorAll(".enemy").forEach(enemy => {
+      if(isCollide(bullet, enemy)){
+        bullet.remove();
+        enemy.remove();
+        score++;
+        scoreText.innerText = "Skor: " + score;
+      }
+    });
+
+    if(parseInt(bullet.style.bottom) > window.innerHeight){
+      bullet.remove();
+      clearInterval(move);
+    }
+  }, 30);
+}
+
+function createEnemy(){
+  let enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+  enemy.style.left = Math.random() * (window.innerWidth - 40) + "px";
+  enemy.style.top = "0px";
+  document.body.appendChild(enemy);
+
+  let fall = setInterval(function(){
+    enemy.style.top = (parseInt(enemy.style.top) + 5) + "px";
+
+    if(isCollide(enemy, player)){
+      alert("GAME OVER! Skor kamu: " + score);
+      location.reload();
+    }
+
+    if(parseInt(enemy.style.top) > window.innerHeight){
+      enemy.remove();
+      clearInterval(fall);
+    }
+  }, 50);
+}
+
+function isCollide(a, b){
+  let rect1 = a.getBoundingClientRect();
+  let rect2 = b.getBoundingClientRect();
+
+  return !(
+    rect1.top > rect2.bottom ||
+    rect1.bottom < rect2.top ||
+    rect1.right < rect2.left ||
+    rect1.left > rect2.right
+  );
+}
+
+setInterval(createEnemy, 1500);
+</script>
+
+</body>
+</html>
